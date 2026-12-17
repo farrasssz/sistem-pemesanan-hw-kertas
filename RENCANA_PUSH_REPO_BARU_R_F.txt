@@ -1,0 +1,492 @@
+RENCANA PUSH KE REPO BARU — 2 ORANG (R & F)
+Sistem Pemesanan & Pemotongan Kertas Custom — HW Kertas
+====================================================================
+
+TUJUAN
+--------------------------------------------------------------------
+Membuat repository GitHub baru dengan histori commit bertahap:
+- F membuat repo baru + fondasi Laravel fresh.
+- R mem-paste file dari folder proyek yang sudah jadi ke repo baru,
+  tahap demi tahap.
+- Setiap tahap memakai branch dan Pull Request (PR).
+- F me-review dan merge PR.
+- Hasil akhir sama dengan proyek lengkap, tetapi riwayat GitHub rapi
+  dan tidak menampilkan dua push besar di awal.
+
+INISIAL
+--------------------------------------------------------------------
+F = Farras / pemilik repo baru / pembuat fondasi / reviewer
+R = Rizky / pem-paste file tahap berikutnya
+
+PATH YANG DIPAKAI
+--------------------------------------------------------------------
+Folder proyek LAMA / sumber file yang akan di-paste:
+C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananKatering
+
+Folder proyek BARU / tujuan fondasi F:
+C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananHW-Kertas
+
+Folder clone R (kalau R memakai komputer sendiri):
+C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananHW-Kertas-R
+
+Catatan:
+- sistemPemesananHW-Kertas adalah folder proyek BARU yang masih kosong.
+- sistemPemesananKatering adalah proyek LAMA yang sudah lengkap dan
+  menjadi sumber file untuk di-paste.
+- Jika R mengerjakan di komputer yang sama dengan F, R tidak perlu clone
+  ulang; cukup masuk ke folder sistemPemesananHW-Kertas dan git pull.
+
+REPOSITORY BARU
+--------------------------------------------------------------------
+Buat repo baru di GitHub, misalnya:
+sistemPemesananHW-Kertas
+
+Jangan centang README, .gitignore, atau license.
+Biarkan repo benar-benar kosong.
+
+F mengundang R:
+GitHub -> Settings -> Collaborators -> Add people -> akun R.
+R menerima undangan.
+
+
+ALUR BRANCH, PR, DAN MERGE (RINGKAS)
+====================================================================
+BRANCH
+- Branch adalah salinan kerja terpisah dari main.
+- R membuat branch untuk setiap tahap, misalnya r/database-model.
+- F tidak perlu mengerjakan branch R.
+
+PULL REQUEST (PR)
+- Setelah branch di-push, GitHub menampilkan tombol
+  "Compare & pull request".
+- PR = permintaan menggabungkan branch R ke main.
+- Di PR, F bisa melihat diff, memberi komentar, dan Approve.
+- PR bukan merge otomatis; merge dilakukan setelah review.
+
+REVIEW / CONFIRM
+- F membuka PR, cek file yang berubah, lalu:
+  Review changes -> Approve -> Submit review.
+- Jika ada kesalahan, F memberi komentar; R memperbaiki di branch
+  yang sama, lalu push lagi (PR otomatis ter-update).
+
+MERGE
+- Setelah Approved, F klik "Squash and merge" -> Confirm merge.
+- "Squash" menggabungkan commit branch menjadi satu commit rapi di main.
+- Setelah merge, klik "Delete branch".
+- R lalu pindah ke main dan pull.
+
+ATURAN MAIN
+- Setelah fondasi pertama masuk, pasang branch protection di:
+  Settings -> Branches -> Add branch protection rule
+  Branch name pattern: main
+  Centang: Require a pull request before merging
+  Require approvals: 1
+  Jangan izinkan push langsung ke main setelah itu.
+
+KONFLIK
+- Jika branch tertinggal:
+  git pull --rebase origin main
+- Jika konflik:
+  selesaikan file, lalu:
+  git add nama-file
+  git rebase --continue
+  git push
+- Setelah PR merged, branch fitur dihapus.
+
+
+====================================================================
+TAHAP 0 — F: BUAT REPO BARU + FONDASI LARAVEL FRESH
+====================================================================
+Branch: main (push pertama langsung ke main)
+Commit: [F] chore(setup): inisialisasi Laravel dan fondasi proyek HW Kertas
+
+LANGKAH F
+1. Buat repo kosong di GitHub: sistemPemesananHW-Kertas
+2. Buat folder Laravel baru di komputer F:
+
+$SRC = "C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananKatering"
+$DST = "C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananHW-Kertas"
+
+# Pastikan folder tujuan kosong sebelum create-project
+if (Test-Path $DST) {
+  if ((Get-ChildItem $DST -Force | Measure-Object).Count -gt 0) {
+    throw "Folder $DST tidak kosong. Kosongkan dulu atau ganti `$DST."
+  }
+  Remove-Item $DST -Force
+}
+
+composer create-project laravel/laravel $DST
+Set-Location $DST
+
+3. Samakan dependency dan konfigurasi dengan proyek lengkap:
+
+Copy-Item "$SRC\composer.json" $DST -Force
+Copy-Item "$SRC\composer.lock" $DST -Force
+Copy-Item "$SRC\package.json" $DST -Force
+Copy-Item "$SRC\phpunit.xml" $DST -Force
+Copy-Item "$SRC\vite.config.js" $DST -Force
+Copy-Item "$SRC\.env.example" $DST -Force
+Copy-Item "$SRC\.gitignore" $DST -Force
+Copy-Item "$SRC\.editorconfig" $DST -Force
+Copy-Item "$SRC\.gitattributes" $DST -Force
+Copy-Item "$SRC\.npmrc" $DST -Force
+Copy-Item "$SRC\bootstrap\app.php" "$DST\bootstrap" -Force
+Copy-Item "$SRC\config" $DST -Recurse -Force
+Copy-Item "$SRC\app\Providers" "$DST\app" -Recurse -Force
+Copy-Item "$SRC\app\Http\Middleware" "$DST\app\Http" -Recurse -Force
+Copy-Item "$SRC\app\Http\Controllers\Controller.php" "$DST\app\Http\Controllers" -Force
+Copy-Item "$SRC\public\assets-admin" "$DST\public" -Recurse -Force
+Copy-Item "$SRC\public\images" "$DST\public" -Recurse -Force
+Copy-Item "$SRC\resources\css" "$DST\resources" -Recurse -Force
+Copy-Item "$SRC\resources\js" "$DST\resources" -Recurse -Force
+Copy-Item "$SRC\storage" $DST -Recurse -Force
+Copy-Item "$SRC\tests\TestCase.php" "$DST\tests" -Force
+Copy-Item "$SRC\routes\console.php" "$DST\routes" -Force
+
+4. Install dependency dan siapkan environment:
+
+composer install
+
+# WAJIB: pastikan lock file berasal dari proyek lama, bukan lock
+# bawaan Laravel baru. Kalau muncul warning "lock file is not up to date",
+# jalankan lagi:
+# Copy-Item "$SRC\composer.lock" $DST -Force
+# composer install
+
+composer validate --no-check-publish
+php artisan --version
+# Versi yang diharapkan: Laravel Framework 12.70.0
+
+# npm install hanya perlu kalau Node.js/npm tersedia.
+# Proyek ini memakai public/assets-admin, jadi UI tetap jalan tanpa Vite.
+npm install
+
+Copy-Item .env.example .env -Force
+php artisan key:generate
+
+Buat database MySQL:
+mysql -uroot -e "CREATE DATABASE IF NOT EXISTS db_hw_kertas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+Sesuaikan .env:
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_hw_kertas
+DB_USERNAME=root
+DB_PASSWORD=
+
+php artisan storage:link
+
+5. Inisialisasi Git dan push fondasi:
+
+git init
+git branch -M main
+git remote add origin https://github.com/USERNAME/NAMA_REPO_BARU.git
+git add .
+git commit -m "[F] chore(setup): inisialisasi Laravel dan fondasi proyek HW Kertas"
+git push -u origin main
+
+CATATAN TAHAP 0
+- Ini satu-satunya push langsung ke main.
+- Setelah ini, pasang branch protection.
+- Belum ada tabel, controller, atau view aplikasi.
+- Folder database/migrations bawaan Laravel masih ada; akan ditimpa
+  oleh migration proyek pada Tahap 1.
+- File .env TIDAK ikut ter-commit.
+
+
+====================================================================
+TAHAP 1 — R: DATABASE, MODEL, DAN SEEDER
+====================================================================
+Branch: r/database-model
+Commit: [R] feat(database): tambah enam tabel inti, model, dan data awal
+
+LANGKAH R
+1. Clone repo baru (kalau R di komputer sendiri):
+
+$TARGET = "C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananHW-Kertas-R"
+
+git clone https://github.com/USERNAME/NAMA_REPO_BARU.git $TARGET
+Set-Location $TARGET
+git config user.name "Nama R"
+git config user.email "email-github-R"
+
+Catatan:
+Jika R memakai komputer yang sama dengan F, lewati git clone.
+Jalankan saja:
+Set-Location "C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananHW-Kertas"
+git pull origin main
+
+2. Buat branch:
+
+git checkout main
+git pull origin main
+git checkout -b r/database-model
+
+3. Copy file dari folder proyek lengkap:
+$SUMBER = "C:\bpf\2tia\laragon\www\clone\projek\sistemPemesananKatering"
+
+Copy-Item "$SUMBER\database" . -Recurse -Force
+Copy-Item "$SUMBER\app\Models\User.php" ".\app\Models" -Force
+Copy-Item "$SUMBER\app\Models\JenisKertas.php" ".\app\Models" -Force
+Copy-Item "$SUMBER\app\Models\Pesanan.php" ".\app\Models" -Force
+Copy-Item "$SUMBER\app\Models\DetailPesanan.php" ".\app\Models" -Force
+Copy-Item "$SUMBER\app\Models\Pembayaran.php" ".\app\Models" -Force
+Copy-Item "$SUMBER\app\Models\LogPerubahanPesanan.php" ".\app\Models" -Force
+
+Catatan:
+- Folder database berisi migrations, seeders, factories, dan .gitignore.
+- UserFactory.php ikut ter-copy.
+- Migration users bawaan Laravel tertimpa migration proyek.
+
+4. Cek dan commit:
+
+git status
+git add .
+git commit -m "[R] feat(database): tambah enam tabel inti, model, dan data awal"
+git push -u origin r/database-model
+
+5. Buat Pull Request di GitHub:
+- Base: main
+- Compare: r/database-model
+- Title: [R] Database, model, dan seeder HW Kertas
+- Create pull request.
+
+6. F review -> Approve -> Squash and merge -> Delete branch.
+
+7. R kembali ke main:
+
+git checkout main
+git pull origin main
+
+
+====================================================================
+TAHAP 2 — R: CONTROLLER DAN ROUTING
+====================================================================
+Branch: r/controller-routing
+Commit: [R] feat(core): tambah controller dan routing utama aplikasi
+
+LANGKAH R
+1. Dari main terbaru:
+
+git checkout main
+git pull origin main
+git checkout -b r/controller-routing
+
+2. Copy controller:
+
+Copy-Item "$SUMBER\app\Http\Controllers\AuthController.php" ".\app\Http\Controllers" -Force
+Copy-Item "$SUMBER\app\Http\Controllers\DashboardController.php" ".\app\Http\Controllers" -Force
+Copy-Item "$SUMBER\app\Http\Controllers\KatalogController.php" ".\app\Http\Controllers" -Force
+Copy-Item "$SUMBER\app\Http\Controllers\JenisKertasController.php" ".\app\Http\Controllers" -Force
+Copy-Item "$SUMBER\app\Http\Controllers\PelangganController.php" ".\app\Http\Controllers" -Force
+Copy-Item "$SUMBER\app\Http\Controllers\PesananController.php" ".\app\Http\Controllers" -Force
+Copy-Item "$SUMBER\app\Http\Controllers\PesananPelangganController.php" ".\app\Http\Controllers" -Force
+
+3. Copy route final:
+
+Copy-Item "$SUMBER\routes\web.php" ".\routes" -Force
+
+Catatan:
+- Semua controller harus ada sebelum routes/web.php final dipakai.
+- Tampilan auth/pelanggan/admin belum masuk; halaman belum lengkap
+  sampai Tahap 3 dan 4. Ini normal untuk commit bertahap.
+
+4. Commit dan push:
+
+git status
+git add .
+git commit -m "[R] feat(core): tambah controller dan routing utama aplikasi"
+git push -u origin r/controller-routing
+
+5. PR:
+Title: [R] Controller dan routing utama
+F review -> Approve -> Squash and merge -> Delete branch.
+R lalu `git checkout main` dan `git pull origin main`.
+
+
+====================================================================
+TAHAP 3 — R: TAMPILAN AUTENTIKASI DAN PELANGGAN
+====================================================================
+Branch: r/views-pelanggan
+Commit: [R] feat(pelanggan): tambah tampilan login, register, katalog, dan pesanan
+
+LANGKAH R
+1. Branch baru:
+
+git checkout main
+git pull origin main
+git checkout -b r/views-pelanggan
+
+2. Copy view dan layout pelanggan:
+
+Copy-Item "$SUMBER\resources\views\auth" ".\resources\views" -Recurse -Force
+Copy-Item "$SUMBER\resources\views\pelanggan" ".\resources\views" -Recurse -Force
+Copy-Item "$SUMBER\resources\views\partials" ".\resources\views" -Recurse -Force
+Copy-Item "$SUMBER\resources\views\layouts\auth" ".\resources\views\layouts" -Recurse -Force
+Copy-Item "$SUMBER\resources\views\layouts\pelanggan" ".\resources\views\layouts" -Recurse -Force
+
+3. Commit dan push:
+
+git add .
+git commit -m "[R] feat(pelanggan): tambah tampilan login, register, katalog, dan pesanan"
+git push -u origin r/views-pelanggan
+
+4. PR:
+Title: [R] Tampilan autentikasi dan pelanggan
+F review -> Approve -> Squash and merge.
+R pull main.
+
+
+====================================================================
+TAHAP 4 — R: TAMPILAN PENGELOLA / ADMIN
+====================================================================
+Branch: r/views-pengelola
+Commit: [R] feat(pengelola): tambah tampilan dashboard dan panel pengelola
+
+LANGKAH R
+1. Branch baru:
+
+git checkout main
+git pull origin main
+git checkout -b r/views-pengelola
+
+2. Copy view dan layout admin:
+
+Copy-Item "$SUMBER\resources\views\admin\dashboard.blade.php" ".\resources\views\admin" -Force
+Copy-Item "$SUMBER\resources\views\admin\jenis-kertas" ".\resources\views\admin" -Recurse -Force
+Copy-Item "$SUMBER\resources\views\admin\pelanggan\index.blade.php" ".\resources\views\admin\pelanggan" -Force
+Copy-Item "$SUMBER\resources\views\admin\pesanan" ".\resources\views\admin" -Recurse -Force
+Copy-Item "$SUMBER\resources\views\layouts\admin" ".\resources\views\layouts" -Recurse -Force
+
+Catatan:
+- Hanya index pelanggan yang dipakai.
+- View lama admin/pelanggan/create, edit, dan cv tidak perlu.
+- View admin/user tidak perlu.
+
+3. Commit dan push:
+
+git add .
+git commit -m "[R] feat(pengelola): tambah tampilan dashboard dan panel pengelola"
+git push -u origin r/views-pengelola
+
+4. PR:
+Title: [R] Tampilan dashboard dan panel pengelola
+F review -> Approve -> Squash and merge.
+R pull main.
+
+
+====================================================================
+TAHAP 5 — R: TEST, README, DAN DOKUMENTASI
+====================================================================
+Branch: r/test-docs
+Commit: [R] test(docs): tambah pengujian dan dokumentasi proyek
+
+LANGKAH R
+1. Branch baru:
+
+git checkout main
+git pull origin main
+git checkout -b r/test-docs
+
+2. Copy test dan dokumentasi:
+
+Copy-Item "$SUMBER\tests\Feature" ".\tests" -Recurse -Force
+Copy-Item "$SUMBER\tests\Unit" ".\tests" -Recurse -Force
+Copy-Item "$SUMBER\README.md" . -Force
+Copy-Item "$SUMBER\AGENTS.md" . -Force
+Copy-Item "$SUMBER\CLAUDE.md" . -Force
+Copy-Item "$SUMBER\RENCANA_PUSH_REPO_BARU_R_F.txt" . -Force
+
+3. Jalankan pengecekan final:
+
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan test
+php artisan serve
+
+4. Commit dan push:
+
+git add .
+git commit -m "[R] test(docs): tambah pengujian dan dokumentasi proyek"
+git push -u origin r/test-docs
+
+5. PR:
+Title: [R] Pengujian dan dokumentasi proyek
+F review -> Approve -> Squash and merge.
+R pull main.
+
+6. F buat tag rilis:
+
+git checkout main
+git pull origin main
+git tag v1.0.0
+git push origin v1.0.0
+
+
+====================================================================
+FILE YANG TIDAK DISALIN / TIDAK DI-COMMIT
+====================================================================
+- .env
+- .git/
+- vendor/
+- node_modules/
+- public/storage (symlink)
+- storage/app/public/* hasil upload
+- storage/logs/*.log
+- .phpunit.result.cache
+- file zip
+- database/database.sqlite jika ada
+- file cache editor
+
+Cek:
+git status
+git ls-files | Select-String -Pattern "^\.env$|^vendor/|^node_modules/|^public/storage"
+
+
+FILE LEGACY YANG TIDAK PERLU DISALIN
+====================================================================
+- app/Http/Controllers/HomeController.php
+- app/Http/Controllers/QuestionController.php
+- app/Http/Controllers/UserController.php
+- app/Models/Pelanggan.php
+- resources/views/welcome.blade.php
+- resources/views/home.blade.php
+- resources/views/home-question-respon.blade.php
+- resources/views/admin/user/
+- resources/views/admin/pelanggan/create.blade.php
+- resources/views/admin/pelanggan/edit.blade.php
+- resources/views/admin/pelanggan/cv.blade.php
+
+
+RINGKASAN BRANCH DAN TAHAP
+====================================================================
+Tahap 0  F  main               Fondasi Laravel fresh + config + aset
+Tahap 1  R  r/database-model   Database, model, seeder
+Tahap 2  R  r/controller-routing Controller + routes final
+Tahap 3  R  r/views-pelanggan  Auth + tampilan pelanggan
+Tahap 4  R  r/views-pengelola  Tampilan pengelola
+Tahap 5  R  r/test-docs        Test, README, dokumentasi
+
+Commit utama:
+[F] chore(setup): inisialisasi Laravel dan fondasi proyek HW Kertas
+[R] feat(database): tambah enam tabel inti, model, dan data awal
+[R] feat(core): tambah controller dan routing utama aplikasi
+[R] feat(pelanggan): tambah tampilan login, register, katalog, dan pesanan
+[R] feat(pengelola): tambah tampilan dashboard dan panel pengelola
+[R] test(docs): tambah pengujian dan dokumentasi proyek
+
+
+CHECKLIST SELESAI
+====================================================================
+[ ] Repo baru kosong sudah dibuat
+[ ] R sudah diundang sebagai collaborator
+[ ] Fondasi F sudah di-push ke main
+[ ] Branch protection main aktif
+[ ] Tahap 1–5 masing-masing lewat branch + PR
+[ ] Setiap PR di-review F dan di-squash merge
+[ ] main final berisi proyek lengkap
+[ ] php artisan migrate:fresh --seed berhasil
+[ ] php artisan test lulus
+[ ] foto kertas tampil
+[ ] tag v1.0.0 dibuat
